@@ -1,0 +1,24 @@
+{
+  "name": "wa-tg-universal-dl",
+  "version": "1.0.0",
+  "description": "WhatsApp & Telegram Universal Downloader Bot",
+  "main": "src/connector/index.js",
+  "scripts": {
+    "start": "node src/connector/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.5.0",
+    "@hapi/boom": "^10.0.1",
+    "pino": "^8.15.1",
+    "axios": "^1.5.0",
+    "fastify": "^4.23.2",
+    "@fastify/rate-limit": "^9.1.0",
+    "ioredis": "^5.3.2",
+    "js-yaml": "^4.1.0",
+    "fastify-plugin": "^4.5.1"
+  }
+}
+

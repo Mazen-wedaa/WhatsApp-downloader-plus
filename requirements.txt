@@ -1,0 +1,10 @@
+rq
+redis
+requests
+yt-dlp
+telethon
+sqlite-utils
+python-age
+aiohttp
+
+

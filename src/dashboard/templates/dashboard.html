@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Downloader Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .healthy { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>WhatsApp & Telegram Universal Downloader</h1>
+    <div id="status" class="status">Loading...</div>
+    <div>
+        <h3>Queue Status</h3>
+        <p>Jobs in queue: <span id="queue-length">-</span></p>
+    </div>
+
+    <script>
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                const statusDiv = document.getElementById('status');
+                const queueLength = document.getElementById('queue-length');
+                
+                if (data.status === 'healthy') {
+                    statusDiv.className = 'status healthy';
+                    statusDiv.textContent = 'System is healthy';
+                    queueLength.textContent = data.queue_length;
+                } else {
+                    statusDiv.className = 'status error';
+                    statusDiv.textContent = `Error: ${data.error}`;
+                    queueLength.textContent = 'Error';
+                }
+            } catch (error) {
+                const statusDiv = document.getElementById('status');
+                statusDiv.className = 'status error';
+                statusDiv.textContent = 'Failed to connect to API';
+            }
+        }
+
+        // Update status every 5 seconds
+        updateStatus();
+        setInterval(updateStatus, 5000);
+    </script>
+</body>
+</html>
+

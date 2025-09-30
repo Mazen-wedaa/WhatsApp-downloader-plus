@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  redis:
+    image: redis:7-alpine
+    volumes: ["redis_data:/data"]
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    env_file: .env
+    volumes: ["./data:/data"]
+    ports: ["3000:3000"]
+    depends_on: [redis]
+    restart: unless-stopped
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file: .env
+    volumes: ["./data:/data", "./config.yaml:/app/config.yaml:ro"]
+    depends_on: [redis]
+    scale: 2
+    restart: unless-stopped
+volumes:
+  redis_data:
+
+
