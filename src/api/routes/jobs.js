@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const { config } = require("../../../config");
 const Redis = require("ioredis");
 
@@ -5,6 +6,27 @@ const redis = new Redis({ host: "redis", port: 6379 });
 
 async function jobsRoutes(fastify) {
     fastify.post("/jobs", async (request, reply) => {
+        // Auth Guard
+        if (config.require_auth_token) {
+            const authHeader = request.headers.authorization;
+            const expectedToken = `Bearer ${config.auth_token}`;
+
+            // Use buffers for timing-safe comparison
+            const expectedTokenBuffer = Buffer.from(expectedToken);
+            const submittedHeaderBuffer = Buffer.from(authHeader || ''); // Use empty string if header is missing
+
+            let authorized = false;
+            // timingSafeEqual requires buffers of the same length.
+            // This length check is not a vulnerability because the token length is not a secret.
+            if (expectedTokenBuffer.length === submittedHeaderBuffer.length) {
+                authorized = crypto.timingSafeEqual(expectedTokenBuffer, submittedHeaderBuffer);
+            }
+
+            if (!authorized) {
+                return reply.code(401).send({ message: "Unauthorized" });
+            }
+        }
+
         const { sender, url, prefer_zip, password } = request.body;
 
         // Quota Guard (simplified for now)
