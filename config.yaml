@@ -4,6 +4,8 @@ encrypt_threshold_mb: 50
 daily_quota_gb: 5
 age_public_key: age1ql3z7hjy54pw3hywww5wx8kcckp70j8qrl3uuu4k8jz9q0ll0qps63xjfp
 github_token: ${GITHUB_TOKEN}
+require_auth_token: true
+auth_token: ${AUTH_TOKEN}
 telegram:
   session: /data/secrets/telethon.session
   api_id: ${TELEGRAM_API_ID}
