@@ -1,10 +1,29 @@
 const { config } = require("../../../config");
 const Redis = require("ioredis");
+const crypto = require("crypto");
 
 const redis = new Redis({ host: "redis", port: 6379 });
 
 async function jobsRoutes(fastify) {
-    fastify.post("/jobs", async (request, reply) => {
+    const preHandler = async (request, reply) => {
+        const { authorization } = request.headers;
+        if (!authorization || !authorization.startsWith("Bearer ")) {
+            return reply.code(401).send({ message: "Unauthorized: Missing or invalid token" });
+        }
+
+        const token = authorization.substring(7);
+        const apiToken = config.api_token;
+
+        if (!apiToken || token.length !== apiToken.length) {
+            return reply.code(401).send({ message: "Unauthorized: Invalid token" });
+        }
+
+        if (!crypto.timingSafeEqual(Buffer.from(token), Buffer.from(apiToken))) {
+            return reply.code(401).send({ message: "Unauthorized: Invalid token" });
+        }
+    };
+
+    fastify.post("/jobs", { preHandler }, async (request, reply) => {
         const { sender, url, prefer_zip, password } = request.body;
 
         // Quota Guard (simplified for now)
